@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SXNNER</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --p:#a855f7;--pd:#7c3aed;--pdd:#4c1d95;
+  --bg:#06030f;--bg2:#0d0720;--bg3:#130a2e;
+  --text:#c8b8e8;--muted:#5a4a7a;--border:#1e1035;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Courier New',monospace;overflow-x:hidden;}
+
+/* CANVAS BG */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+/* SCANLINES */
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:9999;}
+
+/* everything above canvas */
+nav,section,footer,.marquee-wrap{position:relative;z-index:1;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;width:100%;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;background:rgba(6,3,15,0.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:100;}
+.nav-logo{color:var(--p);font-size:1.1rem;font-weight:700;letter-spacing:0.15em;}
+.nav-links{display:flex;gap:2rem;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.8rem;letter-spacing:0.1em;transition:color 0.2s;}
+.nav-links a:hover{color:var(--p);}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--p);margin-right:6px;animation:pulse 2s infinite;}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:8rem 10% 4rem;}
+.prompt-line{color:var(--pd);font-size:0.85rem;margin-bottom:1.5rem;letter-spacing:0.05em;}
+.prompt-line span{color:var(--p);}
+h1{font-size:clamp(3rem,8vw,7rem);font-weight:900;letter-spacing:-0.02em;line-height:0.95;color:#fff;text-transform:uppercase;margin-bottom:1.5rem;}
+h1 .accent{color:var(--p);}
+.hero-sub{font-size:1rem;color:var(--muted);max-width:500px;line-height:1.8;margin-bottom:2.5rem;}
+.hero-sub span{color:var(--p);}
+.btn-row{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn{padding:0.75rem 1.75rem;font-family:'Courier New',monospace;font-size:0.85rem;letter-spacing:0.1em;cursor:pointer;text-decoration:none;transition:all 0.2s;border-radius:2px;}
+.btn-primary{background:var(--p);color:#06030f;border:none;font-weight:700;}
+.btn-primary:hover{background:#c084fc;}
+.btn-outline{background:transparent;color:var(--p);border:1px solid var(--p);}
+.btn-outline:hover{background:rgba(168,85,247,0.1);}
+
+/* MARQUEE */
+.marquee-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:0.6rem 0;margin:2rem 0;}
+.marquee-track{display:flex;gap:3rem;animation:mscroll 22s linear infinite;white-space:nowrap;}
+.marquee-track span{font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);}
+.marquee-track .dot{color:var(--p);}
+@keyframes mscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTIONS */
+section{padding:6rem 10%;border-top:1px solid var(--border);}
+.section-tag{color:var(--pd);font-size:0.75rem;letter-spacing:0.2em;margin-bottom:0.5rem;}
+.section-title{font-size:clamp(1.5rem,3vw,2.5rem);font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3rem;}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;}
+.skill-card{background:var(--bg2);border:1px solid var(--border);padding:1.5rem;border-radius:4px;transition:border-color 0.2s;}
+.skill-card:hover{border-color:var(--pd);}
+.skill-num{color:var(--pd);font-size:0.75rem;letter-spacing:0.15em;margin-bottom:0.5rem;}
+.skill-name{color:#fff;font-size:1rem;font-weight:700;margin-bottom:0.75rem;}
+.skill-list{list-style:none;}
+.skill-list li{color:var(--muted);font-size:0.82rem;padding:0.3rem 0;border-bottom:1px solid var(--border);}
+.skill-list li::before{content:'> ';color:var(--p);}
+.skill-list li:last-child{border-bottom:none;}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;}
+.project-card{background:var(--bg2);border:1px solid var(--border);padding:1.75rem;border-radius:4px;transition:border-color 0.2s;position:relative;overflow:hidden;}
+.project-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--p);}
+.project-card:hover{border-color:var(--pd);}
+.proj-tag{color:var(--pd);font-size:0.72rem;letter-spacing:0.15em;margin-bottom:0.4rem;}
+.proj-name{color:#fff;font-size:1.1rem;font-weight:700;margin-bottom:0.6rem;}
+.proj-desc{color:var(--muted);font-size:0.83rem;line-height:1.7;margin-bottom:1rem;}
+.tag-row{display:flex;flex-wrap:wrap;gap:0.4rem;}
+.tag{background:var(--bg3);border:1px solid var(--border);color:var(--pd);font-size:0.7rem;padding:0.2rem 0.6rem;border-radius:2px;}
+
+/* LOADOUT */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:1rem;}
+.tool-item{background:var(--bg2);border:1px solid var(--border);padding:1rem;border-radius:4px;text-align:center;font-size:0.8rem;color:var(--muted);transition:all 0.2s;}
+.tool-item:hover{border-color:var(--p);color:var(--p);}
+.tool-icon{font-size:1.5rem;margin-bottom:0.5rem;}
+
+/* CONTACT */
+#contact{text-align:center;}
+.contact-box{background:var(--bg2);border:1px solid var(--border);max-width:600px;margin:0 auto;padding:3rem;border-radius:4px;}
+.contact-box p{color:var(--muted);font-size:0.9rem;line-height:1.8;margin-bottom:2rem;}
+.contact-links{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;}
+.contact-link{display:flex;align-items:center;gap:0.5rem;color:var(--p);text-decoration:none;font-size:0.85rem;letter-spacing:0.05em;padding:0.6rem 1.2rem;border:1px solid var(--border);border-radius:2px;transition:all 0.2s;}
+.contact-link:hover{border-color:var(--p);background:rgba(168,85,247,0.08);}
+
+/* FOOTER */
+footer{padding:2rem 10%;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+footer span{color:var(--muted);font-size:0.75rem;letter-spacing:0.1em;}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div class="nav-logo">> SXNNER</div>
+  <div class="nav-links"></div>
+  <div style="font-size:0.72rem;color:var(--muted);"><span class="status-dot"></span>ONLINE</div>
+</nav>
+
+<section id="hero" style="border-top:none;">
+  <div class="prompt-line">> <span>whoami</span></div>
+  <h1>SX<span class="accent">N</span>NER<span class="accent">.</span></h1>
+  <p class="hero-sub"><span>There's no place like 127.0.0.1</span></p>
+  <div class="btn-row"></div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>BUG BOUNTY</span><span class="dot">◆</span><span>PENETRATION TESTING</span><span class="dot">◆</span><span>KALI LINUX</span><span class="dot">◆</span><span>OSINT</span><span class="dot">◆</span><span>RED TEAM</span><span class="dot">◆</span><span>CTF PLAYER</span><span class="dot">◆</span><span>RECON</span><span class="dot">◆</span><span>VULNERABILITY RESEARCH</span><span class="dot">◆</span>
+    <span>BUG BOUNTY</span><span class="dot">◆</span><span>PENETRATION TESTING</span><span class="dot">◆</span><span>KALI LINUX</span><span class="dot">◆</span><span>OSINT</span><span class="dot">◆</span><span>RED TEAM</span><span class="dot">◆</span><span>CTF PLAYER</span><span class="dot">◆</span><span>RECON</span><span class="dot">◆</span><span>VULNERABILITY RESEARCH</span><span class="dot">◆</span>
+  </div>
+</div>
+
+<section id="arsenal" style="display:none">
+  <div class="section-tag">// 02 — CAPABILITIES</div>
+  <div class="section-title">ARSENAL</div>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-num">// 01</div>
+      <div class="skill-name">Web Application Hacking</div>
+      <ul class="skill-list">
+        <li>SQL Injection &amp; Blind SQLi</li>
+        <li>XSS — Stored, Reflected, DOM</li>
+        <li>IDOR &amp; Broken Access Control</li>
+        <li>SSRF &amp; XXE</li>
+        <li>File Upload Bypass</li>
+        <li>JWT Attacks</li>
+      </ul>
+    </div>
+    <div class="skill-card">
+      <div class="skill-num">// 02</div>
+      <div class="skill-name">Recon &amp; OSINT</div>
+      <ul class="skill-list">
+        <li>Subdomain Enumeration</li>
+        <li>Passive &amp; Active Fingerprinting</li>
+        <li>Google Dorking</li>
+        <li>Shodan / Censys</li>
+        <li>Social Engineering Intel</li>
+        <li>Metadata Extraction</li>
+      </ul>
+    </div>
+    <div class="skill-card">
+      <div class="skill-num">// 03</div>
+      <div class="skill-name">Network Pentesting</div>
+      <ul class="skill-list">
+        <li>Nmap &amp; Port Scanning</li>
+        <li>Man-in-the-Middle</li>
+        <li>ARP Spoofing</li>
+        <li>Packet Analysis (Wireshark)</li>
+        <li>WiFi Attacks (Aircrack-ng)</li>
+        <li>VPN &amp; Firewall Evasion</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="projects" style="display:none">
+  <div class="section-tag">// 03 — WORK</div>
+  <div class="section-title">PROJECTS</div>
+  <div class="projects-grid">
+    <div class="project-card">
+      <div class="proj-tag">// 01 [ RECON TOOL ]</div>
+      <div class="proj-name">PhantomRecon</div>
+      <div class="proj-desc">Automated recon framework chaining subdomain enumeration, live host detection, and port scanning into one terminal workflow. Built for speed on authorized engagements.</div>
+      <div class="tag-row"><span class="tag">Python 3</span><span class="tag">Nmap</span><span class="tag">Subfinder</span><span class="tag">Linux</span></div>
+    </div>
+    <div class="project-card">
+      <div class="proj-tag">// 02 [ CTF TOOLKIT ]</div>
+      <div class="proj-name">SxnKit</div>
+      <div class="proj-desc">Personal CTF toolkit — custom scripts for fast flag hunting: hash cracking, steg analysis, web challenge automation, and reverse shell generators.</div>
+      <div class="tag-row"><span class="tag">Bash</span><span class="tag">Python</span><span class="tag">Kali Linux</span><span class="tag">CTF</span></div>
+    </div>
+    <div class="project-card">
+      <div class="proj-tag">// 03 [ BUG BOUNTY ]</div>
+      <div class="proj-name">Hall of Fame Reports</div>
+      <div class="proj-desc">Documented vulnerability disclosures on public bug bounty programs — XSS chains, IDOR findings, and misconfigured access controls on real targets.</div>
+      <div class="tag-row"><span class="tag">HackerOne</span><span class="tag">Bugcrowd</span><span class="tag">Responsible Disclosure</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="loadout" style="display:none">
+  <div class="section-tag">// 04 — TOOLS</div>
+  <div class="section-title">LOADOUT</div>
+  <div class="tools-grid">
+    <div class="tool-item"><div class="tool-icon">🐉</div>Kali Linux</div>
+    <div class="tool-item"><div class="tool-icon">🔥</div>Burp Suite</div>
+    <div class="tool-item"><div class="tool-icon">🗺️</div>Nmap</div>
+    <div class="tool-item"><div class="tool-icon">🕷️</div>Metasploit</div>
+    <div class="tool-item"><div class="tool-icon">👁️</div>Wireshark</div>
+    <div class="tool-item"><div class="tool-icon">🔍</div>Shodan</div>
+    <div class="tool-item"><div class="tool-icon">⚡</div>Subfinder</div>
+    <div class="tool-item"><div class="tool-icon">🐍</div>Python 3</div>
+    <div class="tool-item"><div class="tool-icon">💀</div>Aircrack-ng</div>
+    <div class="tool-item"><div class="tool-icon">🔐</div>Hashcat</div>
+    <div class="tool-item"><div class="tool-icon">🌐</div>OSINT Tools</div>
+    <div class="tool-item"><div class="tool-icon">📡</div>Netcat</div>
+  </div>
+</section>
+
+<section id="contact" style="display:none">
+  <div class="section-tag" style="text-align:center;">// 05 — REACH OUT</div>
+  <div class="section-title" style="text-align:center;">CONTACT ME</div>
+  <div class="contact-box">
+    <p>Got a bug bounty collab, a red team engagement, or just want to talk security? Slide in. I don't bite — unless it's authorized.</p>
+    <div class="contact-links">
+      <a class="contact-link" href="mailto:sxnner@protonmail.com"><span>📧</span> EMAIL</a>
+      <a class="contact-link" href="https://github.com/" target="_blank"><span>💻</span> GITHUB</a>
+      <a class="contact-link" href="https://discord.com" target="_blank"><span>💬</span> DISCORD</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>SXNNER // © 2026 // ALL RIGHTS RESERVED</span>
+  <span><span class="status-dot"></span>STATUS: OPERATIONAL</span>
+</footer>
+
+<script>
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles, mouse = {x:null, y:null};
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function initParticles(){
+  particles = [];
+  const count = Math.floor((W * H) / 9000);
+  for(let i = 0; i < count; i++){
+    particles.push({
+      x: Math.random()*W,
+      y: Math.random()*H,
+      vx: (Math.random()-0.5)*0.4,
+      vy: (Math.random()-0.5)*0.4,
+      r: Math.random()*1.5+0.5,
+      alpha: Math.random()*0.5+0.2
+    });
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+
+  // draw connections
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x;
+      const dy=particles[i].y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<120){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(124,58,237,${0.18*(1-dist/120)})`;
+        ctx.lineWidth=0.5;
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.stroke();
+      }
+    }
+    // mouse connection
+    if(mouse.x){
+      const dx=particles[i].x-mouse.x;
+      const dy=particles[i].y-mouse.y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<180){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(168,85,247,${0.35*(1-dist/180)})`;
+        ctx.lineWidth=0.8;
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(mouse.x,mouse.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // draw particles
+  for(const p of particles){
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(168,85,247,${p.alpha})`;
+    ctx.fill();
+
+    p.x+=p.vx;
+    p.y+=p.vy;
+    if(p.x<0||p.x>W) p.vx*=-1;
+    if(p.y<0||p.y>H) p.vy*=-1;
+  }
+
+  // floating binary strings
+  requestAnimationFrame(draw);
+}
+
+// Falling binary rain (subtle)
+const cols = [];
+const fontSize = 13;
+let colCount;
+let rainTimer = 0;
+
+function initRain(){
+  colCount = Math.floor(W / (fontSize*1.5));
+  cols.length = 0;
+  for(let i=0;i<colCount;i++) cols.push({y: Math.random()*-H, speed: Math.random()*1.5+0.5, active: Math.random()>0.7});
+}
+
+function drawRain(){
+  // overlay transparent bg to create trail
+  ctx.fillStyle='rgba(6,3,15,0.04)';
+  ctx.fillRect(0,0,W,H);
+
+  ctx.font = fontSize+'px Courier New';
+  for(let i=0;i<cols.length;i++){
+    if(!cols[i].active) continue;
+    const x = i*(fontSize*1.5);
+    const char = Math.random()>0.5?'1':'0';
+    const alpha = Math.random()*0.15+0.05;
+    ctx.fillStyle=`rgba(124,58,237,${alpha})`;
+    ctx.fillText(char, x, cols[i].y);
+    cols[i].y += cols[i].speed;
+    if(cols[i].y > H+fontSize) cols[i].y = -fontSize*2;
+  }
+}
+
+// Combine both animations
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  drawRain();
+
+  // particles on top
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x;
+      const dy=particles[i].y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<120){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(124,58,237,${0.2*(1-dist/120)})`;
+        ctx.lineWidth=0.5;
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.stroke();
+      }
+    }
+    if(mouse.x){
+      const dx=particles[i].x-mouse.x;
+      const dy=particles[i].y-mouse.y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<200){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(168,85,247,${0.4*(1-dist/200)})`;
+        ctx.lineWidth=0.8;
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(mouse.x,mouse.y);
+        ctx.stroke();
+      }
+    }
+  }
+  for(const p of particles){
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(168,85,247,${p.alpha})`;
+    ctx.fill();
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>W) p.vx*=-1;
+    if(p.y<0||p.y>H) p.vy*=-1;
+  }
+  requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize',()=>{resize();initParticles();initRain();});
+window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+window.addEventListener('mouseleave',()=>{mouse.x=null;mouse.y=null;});
+
+resize();
+initParticles();
+initRain();
+animate();
+</script>
+</body>
+</html>
